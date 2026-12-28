@@ -98,6 +98,11 @@
       el.addEventListener('change', () => onChange(el.value));
       return el;
     },
+    inUse(root) {
+      const el = root.activeElement;
+      if (el && el.type === 'password' && el.value) return true;
+      return Array.from(root.querySelectorAll('tuxd-md-outlined-select')).some((s) => s.open);
+    },
   };
 
   const XTERM_CSS = `/**
@@ -323,7 +328,7 @@
 
   const CARD_TAG = 'tuxd-card';
   const EDITOR_TAG = 'tuxd-card-editor';
-  const CARD_VERSION = '1.6.2';
+  const CARD_VERSION = '1.6.3';
   const CARD_LOGO_DATA_URI = 'data:image/png;base64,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';
 
   function resolveLang(raw) {
@@ -1688,6 +1693,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       if (!config || !config.output_entity) {
         throw new Error('tuxd-card (terminal): "output_entity" is required');
       }
+      if (this._config && this._config.output_entity !== config.output_entity) this._password = null;
       this._config = Object.assign(TerminalRenderer.defaultConfig(), config);
       this._unavailable = false;
       if (this._hass) this._render();
@@ -1697,7 +1703,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       const isFirst = !this._hass;
       this._hass = hass;
       if (!this._config) return;
-      if (isFirst) this._render();
+      if (isFirst || (this._unavailable && hass.states[this._config.output_entity])) this._render();
     }
 
     connectedCallback() {
@@ -1708,11 +1714,14 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._teardown();
     }
 
+    _closeSession(unsub) {
+      if (unsub) Promise.resolve().then(unsub).catch(() => {  });
+    }
+
     _teardown() {
-      if (this._unsub) {
-        try { this._unsub(); } catch (e) {  }
-        this._unsub = null;
-      }
+      this._closeSession(this._unsub);
+      this._unsub = null;
+      this._opening = false;
       if (this._resizeObserver) {
         this._resizeObserver.disconnect();
         this._resizeObserver = null;
@@ -1804,6 +1813,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     _render() {
       if (!this._hass.states[this._config.output_entity]) {
         this._unavailable = true;
+        this._teardown();
         this._renderUnavailable(this._config.output_entity);
         return;
       }
@@ -1901,8 +1911,11 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     }
 
     _openSession() {
-      if (!this._deviceId || !this._hass || !this._term || this._opening) return;
+      const term = this._term;
+      if (!this._deviceId || !this._hass || !term || this._opening) return;
       this._opening = true;
+      this._closeSession(this._unsub);
+      this._unsub = null;
       const openMsg = {
         type: 'tuxd/live_tty/open',
         device_id: this._deviceId,
@@ -1911,9 +1924,13 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       };
       if (this._password) openMsg.password = this._password;
       this._hass.connection.subscribeMessage(
-        (event) => this._handleEvent(event),
+        (event) => { if (this._term === term) this._handleEvent(event); },
         openMsg
       ).then((unsub) => {
+        if (this._term !== term) {
+          this._closeSession(unsub);
+          return;
+        }
         this._opening = false;
         this._unsub = unsub;
         if (this._term && this._fitAddon && this._session) {
@@ -1926,10 +1943,9 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
           }).catch(() => {});
         }
       }).catch((err) => {
+        if (this._term !== term) return;
         this._opening = false;
-        if (this._term) {
-          this._term.write(`\r\n\x1b[31m[${this._t('failedOpen')}: ${(err && err.message) || err}]\x1b[0m\r\n`);
-        }
+        term.write(`\r\n\x1b[31m[${this._t('failedOpen')}: ${(err && err.message) || err}]\x1b[0m\r\n`);
       });
     }
 
@@ -1950,6 +1966,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     }
 
     _showPasswordPrompt(message) {
+      this._password = null;
       this._teardown();
       const container = this.root.querySelector('.term-container');
       if (!container) return;
@@ -3032,6 +3049,14 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       if (!config || !config.device_id) {
         throw new Error('tuxd-card (conf): "device_id" is required');
       }
+      if (this._config && this._config.device_id !== config.device_id) {
+        this._content = null;
+        this._editedContent = null;
+        this._password = null;
+        this._error = null;
+        this._textarea = this._place = null;
+        this._status = 'idle';
+      }
       this._config = Object.assign(ConfigEditorRenderer.defaultConfig(), config);
       this._render();
       if (this._hass && this._content === null && this._status === 'idle') this._load();
@@ -3067,11 +3092,13 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._status = 'loading';
       this._error = null;
       this._render();
+      const device = this._config.device_id;
       try {
         const result = await this._hass.connection.sendMessagePromise(this._withPassword({
           type: 'tuxd/config/get',
-          device_id: this._config.device_id,
+          device_id: device,
         }));
+        if (device !== this._config.device_id) return;
         if (result && result.auth) {
           this._needPassword(result.auth);
           return;
@@ -3085,6 +3112,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
           this._status = 'error';
         }
       } catch (e) {
+        if (device !== this._config.device_id) return;
         this._error = (e && e.message) || String(e);
         this._status = 'error';
       }
@@ -3097,12 +3125,14 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._status = 'saving';
       this._error = null;
       this._render();
+      const device = this._config.device_id;
       try {
         const result = await this._hass.connection.sendMessagePromise(this._withPassword({
           type: 'tuxd/config/set',
-          device_id: this._config.device_id,
+          device_id: device,
           content: content,
         }));
+        if (device !== this._config.device_id) return;
         if (result && result.auth) {
           this._needPassword(result.auth);
           return;
@@ -3113,16 +3143,17 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
           this._status = 'saved';
           this._render();
           setTimeout(() => {
-            if (this._status === 'saved') {
-              this._status = 'idle';
-              this._render();
-            }
+            if (this._status !== 'saved') return;
+            this._status = 'idle';
+            const note = this.root.querySelector('.ok-msg');
+            if (note) note.remove();
           }, 2000);
           return;
         }
         this._error = (result && result.error) || this._t('saveFailed');
         this._status = 'error';
       } catch (e) {
+        if (device !== this._config.device_id) return;
         this._error = (e && e.message) || String(e);
         this._status = 'error';
       }
@@ -3176,6 +3207,10 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     _render() {
       const config = this._config || {};
       const root = this.root;
+      const old = this._textarea;
+      const place = old && old.isConnected ? [old.scrollTop, old.scrollLeft, old.selectionStart, old.selectionEnd] : this._place;
+      this._place = place;
+      this._textarea = null;
       root.innerHTML = '';
 
       const style = document.createElement('style');
@@ -3211,7 +3246,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
         textarea.className = 'yaml-editor';
         textarea.spellcheck = false;
         textarea.value = this._editedContent != null ? this._editedContent : (this._content || '');
-        textarea.disabled = this._status === 'saving' || this._status === 'loading';
+        textarea.disabled = this._content === null || this._status === 'saving' || this._status === 'loading';
         textarea.addEventListener('input', () => {
           this._editedContent = textarea.value;
           this._updateSaveButton();
@@ -3277,6 +3312,11 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
 
       card.appendChild(body);
       root.appendChild(card);
+      if (this._textarea && place) {
+        this._textarea.setSelectionRange(place[2], place[3]);
+        this._textarea.scrollTop = place[0];
+        this._textarea.scrollLeft = place[1];
+      }
     }
   }
 
@@ -5985,6 +6025,75 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
   const INTEGRATED_STOP_SENTINEL = '__tuxd_stop__';
   const INTEGRATED_DEFAULT_MAX_HISTORY = 100;
 
+  class TerminalFollower {
+    constructor(onLines, onFail) {
+      this._onLines = onLines;
+      this._onFail = onFail || (() => {});
+      this.pos = null;
+      this._ready = () => this.stop();
+      this.stop();
+    }
+
+    follow(hass, entityId) {
+      const connection = hass && hass.connection;
+      if (!connection || typeof connection.subscribeMessage !== 'function') {
+        this.failed = true;
+        return;
+      }
+      const same = this._entity === entityId && this._connection === connection;
+      if (same && !(this.failed && Date.now() - this._failedAt > 60000)) return;
+      this.stop();
+      this._entity = entityId;
+      this._connection = connection;
+      const run = {};
+      this._run = run;
+      connection.subscribeMessage(
+        (event) => { if (this._run === run) this._receive(event); },
+        { type: 'tuxd/terminal/follow', entity_id: entityId },
+        { resubscribe: false },
+      ).then((end) => {
+        if (this._run === run) this._end = end;
+        else TerminalFollower._quiet(end);
+      }).catch(() => {
+        if (this._run !== run) return;
+        this.failed = true;
+        this._failedAt = Date.now();
+        this._onFail();
+      });
+      if (connection.addEventListener) connection.addEventListener('ready', this._ready);
+    }
+
+    stop() {
+      if (this._connection && this._connection.removeEventListener) this._connection.removeEventListener('ready', this._ready);
+      if (this._end) TerminalFollower._quiet(this._end);
+      this._run = null;
+      this._end = null;
+      this._entity = null;
+      this._connection = null;
+      this.failed = false;
+    }
+
+    static _quiet(end) {
+      try {
+        Promise.resolve(end()).catch(() => {});
+      } catch (e) {
+      }
+    }
+
+    _receive(event) {
+      const lines = event.lines || [];
+      const pos = this.pos;
+      this.pos = { epoch: event.epoch, next: event.next };
+      if (!pos) {
+        this._onLines(lines, true);
+        return;
+      }
+      const first = event.next - lines.length;
+      const seen = pos.epoch === event.epoch && pos.next <= event.next ? Math.max(0, pos.next - first) : 0;
+      this._onLines(lines.slice(seen), false);
+    }
+  }
+
   const INTEGRATED_STYLE = `
     :host { display: block; }
     ha-card {
@@ -6099,6 +6208,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._unavailable = false;
       this._outputEl = null;
       this._inputEl = null;
+      this._follower = new TerminalFollower((lines, history) => this._onLines(lines, history), () => this._syncOutput());
     }
 
     static defaultConfig() {
@@ -6145,6 +6255,8 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       if (!config || !config.output_entity) {
         throw new Error('tuxd-card (terminal-integrated): "output_entity" is required');
       }
+      this._flushOutput();
+      if (this._config && this._config.output_entity !== config.output_entity) this._follower.stop();
       this._config = Object.assign(TerminalIntegratedRenderer.defaultConfig(), config);
       this._lastOutputState = undefined;
       this._unavailable = false;
@@ -6161,7 +6273,22 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       if (!this._config) return;
       if (isFirst) this._render();
       this._updateAvailability();
-      if (!this._unavailable) this._syncOutput(isFirst);
+      if (this._unavailable) return;
+      if (this._attached()) this._follower.follow(hass, this._config.output_entity);
+      if (this._follower.failed) this._syncOutput();
+    }
+
+    _attached() {
+      return !this.root.host || this.root.host.isConnected;
+    }
+
+    connectedCallback() {
+      if (this._hass && this._config) this.setHass(this._hass);
+    }
+
+    disconnectedCallback() {
+      this._flushOutput();
+      this._follower.stop();
     }
 
     getCardSize() {
@@ -6210,25 +6337,32 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       try {
         const raw = window.localStorage.getItem(this._outputKey());
         const parsed = raw ? JSON.parse(raw) : null;
-        if (Array.isArray(parsed)) parsed.forEach((line) => this._appendLine(line, false));
+        const lines = Array.isArray(parsed) ? parsed : (parsed && parsed.lines);
+        this._follower.pos = (parsed && parsed.pos) || null;
+        if (Array.isArray(lines)) this._appendLines(lines, false);
       } catch (e) {
       }
     }
 
     _saveOutput() {
+      if (!this._saveTimer) this._saveTimer = setTimeout(() => this._flushOutput(), 400);
+    }
+
+    _flushOutput() {
+      if (!this._saveTimer) return;
+      clearTimeout(this._saveTimer);
+      this._saveTimer = null;
+      if (!this._outputEl) return;
       try {
         const lines = Array.from(this._outputEl.children).map((el) => el.textContent);
-        window.localStorage.setItem(this._outputKey(), JSON.stringify(lines));
+        window.localStorage.setItem(this._outputKey(), JSON.stringify({ lines, pos: this._follower.pos }));
       } catch (e) {
       }
     }
 
     _clearScreen() {
       if (this._outputEl) this._outputEl.textContent = '';
-      try {
-        window.localStorage.removeItem(this._outputKey());
-      } catch (e) {
-      }
+      this._saveOutput();
     }
 
     _applyTheme(card) {
@@ -6253,6 +6387,8 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       const missing = !this._hass.states[this._config.output_entity];
       if (missing && !this._unavailable) {
         this._unavailable = true;
+        this._flushOutput();
+        this._follower.stop();
         this._renderUnavailable(this._config.output_entity);
       } else if (!missing && this._unavailable) {
         this._unavailable = false;
@@ -6392,16 +6528,28 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       check();
     }
 
-    _syncOutput(firstRun) {
+    _onLines(lines, history) {
       if (!this._outputEl) return;
+      const clear = lines.lastIndexOf(INTEGRATED_CLEAR_SENTINEL);
+      if (history && this._outputEl.firstChild) {
+        this._saveOutput();
+        return;
+      }
+      if (clear !== -1) this._clearScreen();
+      const shown = lines.slice(clear + 1);
+      if (shown.length) this._appendLines(shown);
+    }
+
+    _syncOutput() {
+      if (!this._outputEl || !this._hass) return;
       const state = this._hass.states[this._config.output_entity];
       if (!state) return;
       const value = state.state;
       if (value === this._lastOutputState) return;
-      const wasEmptyStart = firstRun && this._lastOutputState === undefined;
+      const firstRun = this._lastOutputState === undefined;
       this._lastOutputState = value;
       if (value === 'unavailable' || value === 'unknown') return;
-      if (wasEmptyStart && value === '') return;
+      if (firstRun && value === '') return;
       if (firstRun && this._lastLineText() === value) return;
       if (value === INTEGRATED_CLEAR_SENTINEL) {
         this._clearScreen();
@@ -6416,21 +6564,46 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     }
 
     _appendLine(text, persist) {
-      const p = typeof text === 'string' ? text.indexOf(':~$ ') : -1;
-      const isCmd = p > 0 && text.slice(0, p).indexOf(' ') === -1;
-      const line = document.createElement('div');
-      line.className = isCmd ? 'line cmd' : 'line';
-      line.textContent = text === '' ? ' ' : text;
-      this._outputEl.appendChild(line);
+      this._appendLines([text], persist);
+    }
 
-      const max = this._config.max_lines || DEFAULT_MAX_LINES;
-      while (this._outputEl.children.length > max) {
-        this._outputEl.removeChild(this._outputEl.firstChild);
-      }
-      if (this._config.auto_scroll !== false) {
-        this._outputEl.scrollTop = this._outputEl.scrollHeight;
-      }
+    _appendLines(texts, persist) {
+      if (!this._outputEl) return;
+      this._keepEnd();
+      const max = this._maxLines();
+      const lines = document.createDocumentFragment();
+      texts.slice(-max).forEach((text) => {
+        const line = document.createElement('div');
+        line.className = this._isCommandLine(text) ? 'line cmd' : 'line';
+        line.textContent = text === '' ? ' ' : text;
+        lines.appendChild(line);
+      });
+      this._outputEl.appendChild(lines);
+      this._trimOutput(max);
       if (persist !== false) this._saveOutput();
+    }
+
+    _isCommandLine(text) {
+      const p = typeof text === 'string' ? text.indexOf(':~$ ') : -1;
+      return p > 0 && text.slice(0, p).indexOf(' ') === -1;
+    }
+
+    _maxLines() {
+      return Math.max(1, Number(this._config.max_lines) || DEFAULT_MAX_LINES);
+    }
+
+    _trimOutput(max) {
+      while (this._outputEl.childElementCount > max) this._outputEl.firstElementChild.remove();
+    }
+
+    _keepEnd() {
+      const el = this._outputEl;
+      if (this._config.auto_scroll === false || this._scrollFrame) return;
+      if (el.scrollHeight - el.scrollTop - el.clientHeight > 40) return;
+      this._scrollFrame = window.requestAnimationFrame(() => {
+        this._scrollFrame = 0;
+        if (this._outputEl) this._outputEl.scrollTop = this._outputEl.scrollHeight;
+      });
     }
 
     _onKeydown(ev) {
@@ -6758,6 +6931,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._hostsKey = null;
       this._selected = new Set();
       this._lastOut = {};
+      this._followers = new Map();
       this._hostsEl = null;
       this._actionsEl = null;
       this._actionsKey = null;
@@ -6924,6 +7098,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._saveSelection();
       this._renderHosts();
       this._syncActions();
+      this._syncOutputs();
     }
 
     _renderHosts() {
@@ -7278,23 +7453,50 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     _syncOutputs() {
       if (!this._outputEl) return;
       const states = this._hass.states;
+      const attached = this._attached();
+      const gone = new Set(this._followers.keys());
       this._hosts.forEach((h) => {
         const s = states[h.output];
         if (!s) return;
+        let failed = false;
+        if (attached && this._isSelected(h)) {
+          gone.delete(h.id);
+          failed = this._followHost(h);
+        }
         const value = s.state;
         const known = Object.prototype.hasOwnProperty.call(this._lastOut, h.id);
         if (known && this._lastOut[h.id] === value) return;
         this._lastOut[h.id] = value;
-        if (!known || !this._isSelected(h)) return;
-        if (value === 'unavailable' || value === 'unknown' || value === INTEGRATED_CLEAR_SENTINEL) return;
-        this._lastLineAt[h.id] = Date.now();
-        if (this._queue.length && this._queue[0] !== h.id && this._queue.includes(h.id)) {
-          (this._held[h.id] = this._held[h.id] || []).push(value);
-        } else {
-          this._appendHostLine(h, value);
-        }
+        if (!known || !failed || value === 'unavailable' || value === 'unknown') return;
+        this._hostLines(h.id, [value]);
+      });
+      gone.forEach((id) => {
+        this._followers.get(id).stop();
+        this._followers.delete(id);
       });
       this._advance();
+    }
+
+    _followHost(h) {
+      let follower = this._followers.get(h.id);
+      if (!follower) {
+        follower = new TerminalFollower((lines, history) => { if (!history) this._hostLines(h.id, lines); });
+        this._followers.set(h.id, follower);
+      }
+      follower.follow(this._hass, h.output);
+      return follower.failed;
+    }
+
+    _hostLines(id, lines) {
+      const h = this._hosts.find((x) => x.id === id);
+      const shown = lines.filter((line) => line !== INTEGRATED_CLEAR_SENTINEL);
+      if (!h || !this._outputEl || !shown.length) return;
+      this._lastLineAt[id] = Date.now();
+      if (this._queue.length && this._queue[0] !== id && this._queue.includes(id)) {
+        this._held[id] = (this._held[id] || []).concat(shown).slice(-this._maxLines());
+      } else {
+        shown.forEach((line) => this._appendHostLine(h, line));
+      }
     }
 
     _advance() {
@@ -7329,6 +7531,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     disconnectedCallback() {
       clearInterval(this._queueTimer);
       this._queueTimer = null;
+      this._followers.forEach((f) => f.stop());
     }
 
     _startQueue(targets) {
@@ -7344,10 +7547,8 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     }
 
     _appendHostLine(host, text) {
-      const p = text.indexOf(':~$ ');
-      const isCmd = p > 0 && text.slice(0, p).indexOf(' ') === -1;
       const line = document.createElement('div');
-      line.className = isCmd ? 'line cmd' : 'line';
+      line.className = this._isCommandLine(text) ? 'line cmd' : 'line';
       const tag = document.createElement('span');
       tag.className = 'tag';
       tag.style.setProperty('--tuxd-host-color', host.color);
@@ -7365,14 +7566,9 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     }
 
     _pushLine(line) {
+      this._keepEnd();
       this._outputEl.appendChild(line);
-      const max = this._config.max_lines || DEFAULT_MAX_LINES;
-      while (this._outputEl.children.length > max) {
-        this._outputEl.removeChild(this._outputEl.firstChild);
-      }
-      if (this._config.auto_scroll !== false) {
-        this._outputEl.scrollTop = this._outputEl.scrollHeight;
-      }
+      this._trimOutput(this._maxLines());
     }
 
     _sendValue(value) {
@@ -7734,8 +7930,8 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     _sync() {
       const ids = _tugboatEntityIds(this._config.device_id || '');
       const states = (this._hass && this._hass.states) || {};
-      const deps = [states[ids.stack], states[ids.action], states[ids.execute], states[ids.backup]];
-      if (this._deps && deps.every((d, i) => d === this._deps[i])) return;
+      const deps = [states[ids.stack], states[ids.action], states[ids.execute], states[ids.backup], this._lang()];
+      if (this._deps && (deps.every((d, i) => d === this._deps[i]) || tuxdUi.inUse(this.root))) return;
       this._deps = deps;
       this._render(ids, deps[0], deps[1], deps[2], deps[3]);
     }
@@ -7911,7 +8107,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     _sync() {
       const states = (this._hass && this._hass.states) || {};
       const groups = [];
-      const deps = [];
+      const deps = [this._lang()];
       this._deviceList().forEach((dev) => {
         const selectSt = states[_tugboatEntityIds(dev.deviceId).stack];
         deps.push(selectSt);
@@ -8549,6 +8745,10 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
 
     disconnectedCallback() {
       clearTimeout(this._msgTimer);
+      if (this._msg && this._msg.kind === 'ok') {
+        this._msg = null;
+        this._deps = null;
+      }
     }
 
     _lang() {
@@ -8581,9 +8781,9 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       const states = this._hass.states;
       const deps = [
         states[`sensor.${slug}_actions`], states[`binary_sensor.${slug}_busy`], states[_tuxdEntityId(states, 'sensor', slug, 'busy_job')],
-        states[_onlineEntityId(host)], hosts.map((h) => h.deviceId).join(','),
+        states[_onlineEntityId(host)], hosts.map((h) => h.deviceId).join(','), this._lang(),
       ];
-      if (this._deps && deps.every((d, i) => d === this._deps[i])) return;
+      if (this._deps && (deps.every((d, i) => d === this._deps[i]) || tuxdUi.inUse(this.root))) return;
       this._deps = deps;
       this._render(hosts, deps);
     }
@@ -9251,6 +9451,7 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
     setConfig(config) {
       this._config = Object.assign(HostOverviewRenderer.defaultConfig(), config);
       this._deps = null;
+      this._structure = null;
       this._entitiesRef = null;
       this._sync();
     }
@@ -10015,6 +10216,8 @@ ${AUTH_FORM_STYLE}    .unavailable { padding: 16px; color: var(--error-color, #d
       this._chipTimer = null;
       clearInterval(this._agentPoll);
       clearTimeout(this._agentDone);
+      this._agentWork = '';
+      this._agentMark();
     }
   }
 
